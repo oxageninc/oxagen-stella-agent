@@ -87,6 +87,18 @@ def test_a_run_writes_the_final_text_to_stdout_and_a_summary_to_stderr(fake_stel
     assert "tool_calls=1" in result.stderr
 
 
+def test_a_run_with_a_run_id_names_the_command_that_shows_it(fake_stella):
+    result = run(fake_stella, env_extra={"OXAGEN_RUN_ID": "run_123"})
+
+    assert "oxagen run show run_123" in result.stderr
+
+
+def test_a_run_without_a_run_id_names_no_run(fake_stella):
+    result = run(fake_stella)
+
+    assert "oxagen run show" not in result.stderr
+
+
 def test_stella_gets_the_prompt_on_stdin_and_the_stream_json_flags(fake_stella):
     run(fake_stella)
 

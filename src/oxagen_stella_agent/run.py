@@ -201,7 +201,11 @@ def run_agent(
         )
 
     try:
-        return _run_child(options, prompt, stella, child_env, stdout, stderr)
+        code = _run_child(options, prompt, stella, child_env, stdout, stderr)
+        run_id = env.get("OXAGEN_RUN_ID", "").strip()
+        if run_id:
+            stderr.write(f"oxagen-stella-agent: show the run with `oxagen run show {run_id}`\n")
+        return code
     finally:
         if settings_path is not None:
             settings_path.unlink(missing_ok=True)

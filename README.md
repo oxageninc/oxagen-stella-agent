@@ -94,11 +94,19 @@ The runner forwards SIGINT and SIGTERM to Stella and waits for it to exit.
 
 Enroll the runner as a custom agent, and Oxagen starts it when someone assigns work to it:
 
+If you installed the command with `uv tool install`, enroll the command itself:
+
 ```sh
-oxagen agent enroll --harness custom --name stella-py -- "$(uv run which python)" -m oxagen_stella_agent run
+oxagen agent enroll --harness custom --name stella-py -- "$(command -v oxagen-stella-agent)" run
 ```
 
-Run that from your clone, so `uv run which python` prints the Python that has this package installed.
+From a clone, enroll the Python that has this package installed:
+
+```sh
+oxagen agent enroll --harness custom --name stella-py -- "$(uv run python -c 'import sys; print(sys.executable)')" -m oxagen_stella_agent run
+```
+
+`--name` on a custom enroll needs an Oxagen CLI that lists it under `oxagen agent enroll --help` ([oxageninc/product#10429](https://github.com/oxageninc/product/pull/10429)). With an older CLI, leave `--name` out: the machine then holds one custom agent, and a second enroll replaces the first one's command.
 
 Three things differ from `oxagen agent run`:
 
@@ -108,13 +116,13 @@ Three things differ from `oxagen agent run`:
 
 ## Check the run landed
 
-When Oxagen knows the run's ID, it sets `OXAGEN_RUN_ID` in the agent's environment. Show the run with its ID:
+When Oxagen knows the run's ID, it sets `OXAGEN_RUN_ID`, and the runner prints the command that shows the run on stderr:
 
-```sh
-oxagen run show <run id>
+```text
+oxagen-stella-agent: show the run with `oxagen run show run_...`
 ```
 
-You can also open the Runs page at [app.oxagen.sh](https://app.oxagen.sh). The run should list a step for each tool call Stella made.
+Oxagen can answer "not found" for a few seconds while the run's first events ship. You can also open the Runs page at [app.oxagen.sh](https://app.oxagen.sh), where the run lists the tool calls the hooks reported.
 
 ## What Oxagen sees and decides
 
